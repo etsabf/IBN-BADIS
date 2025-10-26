@@ -1,0 +1,23 @@
+
+--------------------------------------------------
+Où exactement dans GitHub ?
+------------------------------------------------1. Allez sur https://github.com → « New repository » → nommez-le **hufaz-clone** → « Create repository ».  
+2. Sur la page qui s’ouvre, cliquez **« uploading an existing file »** :  
+   ![uploading](https://docs.github.com/assets/images/help/repository/upload-files-button.png)  
+3. **Glissez le dossier `hufaz-clone` (entier)** dans la zone qui apparaît : GitHub accepte le **drag-and-drop de dossier** (Chrome, Edge, Firefox).  
+4. Message de commit : « first deploy » → « Commit changes ».
+
+--------------------------------------------------
+Résultat
+------------------------------------------------Après 30-60 secondes :  
+`https://<votre-pseudo>.github.io/hufaz-clone/` affiche votre site.
+
+Si vous préfèrez la **ligne de commande** :  
+```bash
+cd hufaz-clone
+git init
+git add .
+git commit -m "first deploy"
+git branch -M main
+git remote add origin https://github.com/<YOU>/hufaz-clone.git
+git push -u origin main
