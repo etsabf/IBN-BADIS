@@ -170,6 +170,55 @@ class FinancialAidCreate(BaseModel):
     status: str
     notes: Optional[str] = None
 
+class HifzRecord(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    student_id: str
+    student_name: str
+    type: str  # hifz, review
+    surah_name: str
+    from_ayah: int
+    to_ayah: int
+    evaluation: str  # excellent, good, average, weak
+    mistakes: Optional[str] = None
+    notes: Optional[str] = None
+    date: str
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class HifzRecordCreate(BaseModel):
+    student_id: str
+    student_name: str
+    type: str
+    surah_name: str
+    from_ayah: int
+    to_ayah: int
+    evaluation: str
+    mistakes: Optional[str] = None
+    notes: Optional[str] = None
+    date: str
+
+class Halaqah(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    name_ar: str
+    teacher_id: str
+    teacher_name: str
+    level: str  # beginner, intermediate, advanced
+    max_students: int
+    current_students: int = 0
+    schedule: str
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class HalaqahCreate(BaseModel):
+    name: str
+    name_ar: str
+    teacher_id: str
+    teacher_name: str
+    level: str
+    max_students: int
+    schedule: str
+
 # Students Endpoints
 @api_router.post("/students", response_model=Student)
 async def create_student(student: StudentCreate):
