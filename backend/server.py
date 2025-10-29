@@ -388,6 +388,58 @@ async def get_financial_aid():
     aid = await db.financial_aid.find({}, {"_id": 0}).to_list(1000)
     return aid
 
+# Hifz Records Endpoints
+@api_router.post("/hifz-records", response_model=HifzRecord)
+async def create_hifz_record(record: HifzRecordCreate):
+    record_dict = record.model_dump()
+    record_obj = HifzRecord(**record_dict)
+    doc = record_obj.model_dump()
+    await db.hifz_records.insert_one(doc)
+    return record_obj
+
+@api_router.get("/hifz-records", response_model=List[HifzRecord])
+async def get_hifz_records():
+    records = await db.hifz_records.find({}, {"_id": 0}).to_list(1000)
+    return records
+
+@api_router.get("/hifz-records/student/{student_id}", response_model=List[HifzRecord])
+async def get_student_hifz_records(student_id: str):
+    records = await db.hifz_records.find({"student_id": student_id}, {"_id": 0}).to_list(1000)
+    return records
+
+# Halaqat Endpoints
+@api_router.post("/halaqat", response_model=Halaqah)
+async def create_halaqah(halaqah: HalaqahCreate):
+    halaqah_dict = halaqah.model_dump()
+    halaqah_obj = Halaqah(**halaqah_dict)
+    doc = halaqah_obj.model_dump()
+    await db.halaqat.insert_one(doc)
+    return halaqah_obj
+
+@api_router.get("/halaqat", response_model=List[Halaqah])
+async def get_halaqat():
+    halaqat = await db.halaqat.find({}, {"_id": 0}).to_list(1000)
+    return halaqat
+
+@api_router.put("/halaqat/{halaqah_id}", response_model=Halaqah)
+async def update_halaqah(halaqah_id: str, halaqah: HalaqahCreate):
+    halaqah_dict = halaqah.model_dump()
+    result = await db.halaqat.update_one(
+        {"id": halaqah_id},
+        {"$set": halaqah_dict}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Halaqah not found")
+    updated_halaqah = await db.halaqat.find_one({"id": halaqah_id}, {"_id": 0})
+    return updated_halaqah
+
+@api_router.delete("/halaqat/{halaqah_id}")
+async def delete_halaqah(halaqah_id: str):
+    result = await db.halaqat.delete_one({"id": halaqah_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Halaqah not found")
+    return {"message": "Halaqah deleted successfully"}
+
 # Dashboard Stats
 @api_router.get("/dashboard/stats")
 async def get_dashboard_stats():
