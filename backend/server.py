@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -6,10 +6,9 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
-
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -25,46 +24,349 @@ app = FastAPI()
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
-
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
+# Models
+class Student(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    name: str
+    name_ar: str
+    age: int
+    parent_name: str
+    phone: str
+    email: Optional[str] = None
+    class_name: str
+    enrollment_date: str
+    payment_status: str = "paid"  # paid, pending, overdue
+    monthly_fee: float
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class StudentCreate(BaseModel):
+    name: str
+    name_ar: str
+    age: int
+    parent_name: str
+    phone: str
+    email: Optional[str] = None
+    class_name: str
+    enrollment_date: str
+    payment_status: str = "paid"
+    monthly_fee: float
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
+class Staff(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    name_ar: str
+    role: str  # teacher, admin, assistant
+    phone: str
+    email: str
+    hire_date: str
+    salary: float
+    subjects: List[str] = []
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+class StaffCreate(BaseModel):
+    name: str
+    name_ar: str
+    role: str
+    phone: str
+    email: str
+    hire_date: str
+    salary: float
+    subjects: List[str] = []
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
+class ClassSchedule(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    class_name: str
+    teacher_id: str
+    teacher_name: str
+    subject: str
+    day: str
+    time: str
+    room: str
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class ClassScheduleCreate(BaseModel):
+    class_name: str
+    teacher_id: str
+    teacher_name: str
+    subject: str
+    day: str
+    time: str
+    room: str
+
+class Attendance(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    student_id: str
+    student_name: str
+    date: str
+    status: str  # present, absent, excused
+    notes: Optional[str] = None
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class AttendanceCreate(BaseModel):
+    student_id: str
+    student_name: str
+    date: str
+    status: str
+    notes: Optional[str] = None
+
+class Payment(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    student_id: str
+    student_name: str
+    amount: float
+    month: str
+    payment_date: str
+    status: str  # paid, pending
+    method: str  # cash, transfer, check
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class PaymentCreate(BaseModel):
+    student_id: str
+    student_name: str
+    amount: float
+    month: str
+    payment_date: str
+    status: str
+    method: str
+
+class Contribution(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    donor_name: str
+    amount: float
+    date: str
+    purpose: str
+    method: str
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class ContributionCreate(BaseModel):
+    donor_name: str
+    amount: float
+    date: str
+    purpose: str
+    method: str
+
+class FinancialAid(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    student_id: str
+    student_name: str
+    amount: float
+    type: str  # full_scholarship, partial, discount
+    status: str  # approved, pending, rejected
+    notes: Optional[str] = None
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class FinancialAidCreate(BaseModel):
+    student_id: str
+    student_name: str
+    amount: float
+    type: str
+    status: str
+    notes: Optional[str] = None
+
+# Students Endpoints
+@api_router.post("/students", response_model=Student)
+async def create_student(student: StudentCreate):
+    student_dict = student.model_dump()
+    student_obj = Student(**student_dict)
+    doc = student_obj.model_dump()
+    await db.students.insert_one(doc)
+    return student_obj
+
+@api_router.get("/students", response_model=List[Student])
+async def get_students():
+    students = await db.students.find({}, {"_id": 0}).to_list(1000)
+    return students
+
+@api_router.get("/students/{student_id}", response_model=Student)
+async def get_student(student_id: str):
+    student = await db.students.find_one({"id": student_id}, {"_id": 0})
+    if not student:
+        raise HTTPException(status_code=404, detail="Student not found")
+    return student
+
+@api_router.put("/students/{student_id}", response_model=Student)
+async def update_student(student_id: str, student: StudentCreate):
+    student_dict = student.model_dump()
+    result = await db.students.update_one(
+        {"id": student_id},
+        {"$set": student_dict}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Student not found")
+    updated_student = await db.students.find_one({"id": student_id}, {"_id": 0})
+    return updated_student
+
+@api_router.delete("/students/{student_id}")
+async def delete_student(student_id: str):
+    result = await db.students.delete_one({"id": student_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Student not found")
+    return {"message": "Student deleted successfully"}
+
+# Staff Endpoints
+@api_router.post("/staff", response_model=Staff)
+async def create_staff(staff: StaffCreate):
+    staff_dict = staff.model_dump()
+    staff_obj = Staff(**staff_dict)
+    doc = staff_obj.model_dump()
+    await db.staff.insert_one(doc)
+    return staff_obj
+
+@api_router.get("/staff", response_model=List[Staff])
+async def get_staff():
+    staff = await db.staff.find({}, {"_id": 0}).to_list(1000)
+    return staff
+
+@api_router.get("/staff/{staff_id}", response_model=Staff)
+async def get_staff_member(staff_id: str):
+    staff = await db.staff.find_one({"id": staff_id}, {"_id": 0})
+    if not staff:
+        raise HTTPException(status_code=404, detail="Staff not found")
+    return staff
+
+@api_router.put("/staff/{staff_id}", response_model=Staff)
+async def update_staff(staff_id: str, staff: StaffCreate):
+    staff_dict = staff.model_dump()
+    result = await db.staff.update_one(
+        {"id": staff_id},
+        {"$set": staff_dict}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Staff not found")
+    updated_staff = await db.staff.find_one({"id": staff_id}, {"_id": 0})
+    return updated_staff
+
+@api_router.delete("/staff/{staff_id}")
+async def delete_staff(staff_id: str):
+    result = await db.staff.delete_one({"id": staff_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Staff not found")
+    return {"message": "Staff deleted successfully"}
+
+# Class Schedule Endpoints
+@api_router.post("/schedules", response_model=ClassSchedule)
+async def create_schedule(schedule: ClassScheduleCreate):
+    schedule_dict = schedule.model_dump()
+    schedule_obj = ClassSchedule(**schedule_dict)
+    doc = schedule_obj.model_dump()
+    await db.schedules.insert_one(doc)
+    return schedule_obj
+
+@api_router.get("/schedules", response_model=List[ClassSchedule])
+async def get_schedules():
+    schedules = await db.schedules.find({}, {"_id": 0}).to_list(1000)
+    return schedules
+
+@api_router.delete("/schedules/{schedule_id}")
+async def delete_schedule(schedule_id: str):
+    result = await db.schedules.delete_one({"id": schedule_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Schedule not found")
+    return {"message": "Schedule deleted successfully"}
+
+# Attendance Endpoints
+@api_router.post("/attendance", response_model=Attendance)
+async def create_attendance(attendance: AttendanceCreate):
+    attendance_dict = attendance.model_dump()
+    attendance_obj = Attendance(**attendance_dict)
+    doc = attendance_obj.model_dump()
+    await db.attendance.insert_one(doc)
+    return attendance_obj
+
+@api_router.get("/attendance", response_model=List[Attendance])
+async def get_attendance():
+    attendance = await db.attendance.find({}, {"_id": 0}).to_list(1000)
+    return attendance
+
+@api_router.put("/attendance/{attendance_id}", response_model=Attendance)
+async def update_attendance(attendance_id: str, attendance: AttendanceCreate):
+    attendance_dict = attendance.model_dump()
+    result = await db.attendance.update_one(
+        {"id": attendance_id},
+        {"$set": attendance_dict}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Attendance not found")
+    updated_attendance = await db.attendance.find_one({"id": attendance_id}, {"_id": 0})
+    return updated_attendance
+
+# Payment Endpoints
+@api_router.post("/payments", response_model=Payment)
+async def create_payment(payment: PaymentCreate):
+    payment_dict = payment.model_dump()
+    payment_obj = Payment(**payment_dict)
+    doc = payment_obj.model_dump()
+    await db.payments.insert_one(doc)
+    return payment_obj
+
+@api_router.get("/payments", response_model=List[Payment])
+async def get_payments():
+    payments = await db.payments.find({}, {"_id": 0}).to_list(1000)
+    return payments
+
+# Contribution Endpoints
+@api_router.post("/contributions", response_model=Contribution)
+async def create_contribution(contribution: ContributionCreate):
+    contribution_dict = contribution.model_dump()
+    contribution_obj = Contribution(**contribution_dict)
+    doc = contribution_obj.model_dump()
+    await db.contributions.insert_one(doc)
+    return contribution_obj
+
+@api_router.get("/contributions", response_model=List[Contribution])
+async def get_contributions():
+    contributions = await db.contributions.find({}, {"_id": 0}).to_list(1000)
+    return contributions
+
+# Financial Aid Endpoints
+@api_router.post("/financial-aid", response_model=FinancialAid)
+async def create_financial_aid(aid: FinancialAidCreate):
+    aid_dict = aid.model_dump()
+    aid_obj = FinancialAid(**aid_dict)
+    doc = aid_obj.model_dump()
+    await db.financial_aid.insert_one(doc)
+    return aid_obj
+
+@api_router.get("/financial-aid", response_model=List[FinancialAid])
+async def get_financial_aid():
+    aid = await db.financial_aid.find({}, {"_id": 0}).to_list(1000)
+    return aid
+
+# Dashboard Stats
+@api_router.get("/dashboard/stats")
+async def get_dashboard_stats():
+    total_students = await db.students.count_documents({})
+    total_staff = await db.staff.count_documents({})
+    total_contributions = await db.contributions.count_documents({})
     
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
+    # Calculate total revenue from contributions
+    contributions = await db.contributions.find({}, {"_id": 0}).to_list(1000)
+    total_revenue = sum(c.get('amount', 0) for c in contributions)
     
-    return status_checks
+    # Get recent students
+    recent_students = await db.students.find({}, {"_id": 0}).sort("created_at", -1).limit(5).to_list(5)
+    
+    # Get attendance stats
+    today_date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    today_attendance = await db.attendance.find({"date": today_date}, {"_id": 0}).to_list(1000)
+    present_count = sum(1 for a in today_attendance if a.get('status') == 'present')
+    
+    return {
+        "total_students": total_students,
+        "total_staff": total_staff,
+        "total_contributions": total_contributions,
+        "total_revenue": total_revenue,
+        "recent_students": recent_students,
+        "today_present": present_count,
+        "today_total": len(today_attendance)
+    }
 
 # Include the router in the main app
 app.include_router(api_router)
