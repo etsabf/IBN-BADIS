@@ -1,4 +1,4 @@
-import { Home, Users, Calendar, UserCheck, DollarSign, Heart, CreditCard, FileText, Settings, BookOpen, UserCog } from 'lucide-react';
+import { Home, Users, Calendar, UserCheck, DollarSign, Heart, CreditCard, FileText, Settings, BookOpen, UserCog, Award, IdCard } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 
 const Sidebar = ({ currentPage, setCurrentPage }) => {
@@ -8,6 +8,8 @@ const Sidebar = ({ currentPage, setCurrentPage }) => {
   const menuItems = [
     { id: 'dashboard', label: 'لوحة التحكم', icon: Home, path: '/' },
     { id: 'students', label: 'إدارة الطلاب', icon: Users, path: '/students' },
+    { id: 'hifz-tracking', label: 'متابعة الحفظ', icon: Award, path: '/hifz-tracking' },
+    { id: 'student-cards', label: 'بطاقات الطلاب', icon: IdCard, path: '/student-cards' },
     { id: 'schedule', label: 'جدول الحصص', icon: Calendar, path: '/schedule' },
     { id: 'staff', label: 'إدارة الموظفين', icon: UserCog, path: '/staff' },
     { id: 'payments', label: 'نظام الرواتب', icon: DollarSign, path: '/payments' },
