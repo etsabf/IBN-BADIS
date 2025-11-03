@@ -309,35 +309,60 @@ const Reports = () => {
         {showPreview && reportData && (
           <Card className="shadow-lg border-4 border-emerald-500">
             <CardHeader className="bg-gradient-to-r from-emerald-600 to-amber-500 text-white">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col gap-4">
                 <CardTitle className="text-2xl" style={{ fontFamily: 'Cairo' }}>✓ تم إنشاء التقرير بنجاح</CardTitle>
-                <div className="flex gap-3">
-                  <Button 
-                    onClick={handlePrint} 
-                    size="lg"
-                    className="bg-white text-emerald-700 hover:bg-emerald-50 text-lg px-8 py-6 shadow-xl"
-                    data-testid="print-report-btn"
-                  >
-                    <Printer className="ml-3 w-6 h-6" />
-                    <span className="font-bold">🖨️ اضغط هنا للطباعة</span>
-                  </Button>
+                
+                {/* أزرار الطباعة */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <Button 
                     onClick={handleDirectPrint} 
                     size="lg"
-                    className="bg-blue-600 hover:bg-blue-700 text-white text-lg px-6 py-6 shadow-xl" 
+                    className="bg-blue-600 hover:bg-blue-700 text-white text-lg px-6 py-8 shadow-xl" 
                     data-testid="direct-print-btn"
                   >
-                    <Printer className="ml-3 w-6 h-6" />
-                    <span className="font-bold">طباعة مباشرة</span>
+                    <Printer className="ml-3 w-8 h-8" />
+                    <div className="text-right">
+                      <div className="font-bold text-xl">🖨️ طباعة مباشرة</div>
+                      <div className="text-sm opacity-90">الطريقة الموصى بها</div>
+                    </div>
                   </Button>
+                  
+                  <Button 
+                    onClick={handlePrint} 
+                    size="lg"
+                    className="bg-white text-emerald-700 hover:bg-emerald-50 text-lg px-6 py-8 shadow-xl"
+                    data-testid="print-report-btn"
+                  >
+                    <Printer className="ml-3 w-8 h-8" />
+                    <div className="text-right">
+                      <div className="font-bold text-xl">طباعة عادية</div>
+                      <div className="text-sm opacity-70">window.print()</div>
+                    </div>
+                  </Button>
+                  
                   <Button 
                     onClick={handleDownloadPDF} 
                     size="lg"
-                    className="bg-amber-500 hover:bg-amber-600 text-white text-lg px-8 py-6 shadow-xl" 
+                    className="bg-amber-500 hover:bg-amber-600 text-white text-lg px-6 py-8 shadow-xl" 
                     data-testid="download-report-btn"
                   >
-                    <Download className="ml-3 w-6 h-6" />
-                    <span className="font-bold">📥 تحميل PDF</span>
+                    <Download className="ml-3 w-8 h-8" />
+                    <div className="text-right">
+                      <div className="font-bold text-xl">📥 حفظ كـ PDF</div>
+                      <div className="text-sm opacity-90">من نافذة الطباعة</div>
+                    </div>
+                  </Button>
+                  
+                  <Button 
+                    onClick={handleKeyboardPrint} 
+                    size="lg"
+                    className="bg-purple-600 hover:bg-purple-700 text-white text-lg px-6 py-8 shadow-xl" 
+                  >
+                    <Calendar className="ml-3 w-8 h-8" />
+                    <div className="text-right">
+                      <div className="font-bold text-xl">⌨️ اختصار لوحة المفاتيح</div>
+                      <div className="text-sm opacity-90">Ctrl+P أو Cmd+P</div>
+                    </div>
                   </Button>
                 </div>
               </div>
