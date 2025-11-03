@@ -237,11 +237,20 @@ const Reports = () => {
   };
 
   const handleDownloadPDF = () => {
-    toast.info('جاري تحميل التقرير...');
-    // في بيئة الإنتاج، يمكن استخدام مكتبة مثل jsPDF
-    setTimeout(() => {
-      toast.success('تم تحميل التقرير بنجاح');
-    }, 1000);
+    try {
+      // استخدام window.print مع نصيحة للمستخدم
+      toast.info('📌 نصيحة: في نافذة الطباعة، اختر "حفظ كـ PDF" بدلاً من الطابعة');
+      
+      setTimeout(() => {
+        window.print();
+      }, 500);
+    } catch (error) {
+      toast.error('حدث خطأ: ' + error.message);
+    }
+  };
+
+  const handleKeyboardPrint = () => {
+    toast.info('💡 اضغط Ctrl+P (Windows) أو Cmd+P (Mac) الآن لفتح نافذة الطباعة');
   };
 
   return (
