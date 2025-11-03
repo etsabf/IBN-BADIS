@@ -106,75 +106,132 @@ const Reports = () => {
 
   const handlePrint = () => {
     try {
-      // إخفاء العناصر غير المطلوبة للطباعة
-      const hideElements = document.querySelectorAll('.print\\:hidden');
-      hideElements.forEach(el => el.style.display = 'none');
-      
-      // إظهار العناصر المخصصة للطباعة
-      const showElements = document.querySelectorAll('.print\\:block');
-      showElements.forEach(el => el.style.display = 'block');
-      
-      // فتح نافذة الطباعة
+      // استخدام setTimeout لتجنب مشاكل الحظر
       setTimeout(() => {
-        window.print();
-        
-        // إعادة العناصر لحالتها الطبيعية بعد الطباعة
-        setTimeout(() => {
-          hideElements.forEach(el => el.style.display = '');
-          showElements.forEach(el => el.style.display = '');
-        }, 1000);
+        if (typeof window !== 'undefined' && window.print) {
+          window.print();
+          toast.success('تم فتح نافذة الطباعة');
+        } else {
+          toast.error('المتصفح لا يدعم الطباعة المباشرة');
+        }
       }, 100);
-      
-      toast.success('جاري فتح نافذة الطباعة...');
     } catch (error) {
-      toast.error('حدث خطأ في فتح نافذة الطباعة');
+      toast.error('حدث خطأ في الطباعة: ' + error.message);
       console.error('Print error:', error);
     }
   };
 
   const handleDirectPrint = () => {
     try {
-      // طريقة بديلة للطباعة
-      const printWindow = window.open('', '_blank');
-      const reportContent = printRef.current?.innerHTML || '';
+      // إنشاء محتوى HTML كامل للطباعة
+      const reportElement = printRef.current;
+      if (!reportElement) {
+        toast.error('لم يتم العثور على التقرير');
+        return;
+      }
+
+      const printContent = reportElement.innerHTML;
       
-      printWindow.document.write(`
+      // إنشاء iframe مخفي للطباعة
+      const iframe = document.createElement('iframe');
+      iframe.style.position = 'fixed';
+      iframe.style.right = '-9999px';
+      iframe.style.width = '0';
+      iframe.style.height = '0';
+      
+      document.body.appendChild(iframe);
+      
+      const iframeDoc = iframe.contentWindow || iframe.contentDocument;
+      const doc = iframeDoc.document || iframeDoc;
+      
+      // كتابة المحتوى
+      doc.open();
+      doc.write(`
         <!DOCTYPE html>
         <html dir="rtl">
         <head>
           <meta charset="UTF-8">
           <title>تقرير - المدرسة القرآنية</title>
+          <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
           <style>
-            @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@300;400;500;700&display=swap');
-            
-            * { font-family: 'Tajawal', sans-serif; }
-            h1, h2, h3, h4, h5, h6 { font-family: 'Cairo', sans-serif; }
-            body { direction: rtl; padding: 20px; }
-            table { width: 100%; border-collapse: collapse; margin: 20px 0; }
-            th, td { border: 1px solid #ddd; padding: 12px; text-align: right; }
-            th { background-color: #10b981; color: white; }
-            @page { size: A4; margin: 15mm; }
+            * { 
+              margin: 0; 
+              padding: 0; 
+              box-sizing: border-box;
+              font-family: 'Tajawal', sans-serif;
+            }
+            h1, h2, h3, h4, h5, h6 { 
+              font-family: 'Cairo', sans-serif; 
+            }
+            body { 
+              direction: rtl; 
+              padding: 20px;
+              font-size: 14px;
+              line-height: 1.6;
+            }
+            table { 
+              width: 100%; 
+              border-collapse: collapse; 
+              margin: 20px 0;
+              page-break-inside: avoid;
+            }
+            th, td { 
+              border: 1px solid #333; 
+              padding: 10px; 
+              text-align: right;
+            }
+            th { 
+              background-color: #10b981 !important; 
+              color: white !important;
+              -webkit-print-color-adjust: exact;
+              print-color-adjust: exact;
+            }
+            .bg-emerald-50 { background-color: #ecfdf5 !important; }
+            .bg-blue-50 { background-color: #eff6ff !important; }
+            .bg-amber-50 { background-color: #fffbeb !important; }
+            .bg-red-50 { background-color: #fef2f2 !important; }
+            @page { 
+              size: A4; 
+              margin: 15mm;
+            }
             @media print {
-              body { -webkit-print-color-adjust: exact; }
+              body { 
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+              }
+              table { page-break-inside: avoid; }
+              tr { page-break-inside: avoid; }
             }
           </style>
         </head>
         <body>
-          ${reportContent}
+          ${printContent}
         </body>
         </html>
       `);
+      doc.close();
       
-      printWindow.document.close();
-      
+      // انتظار تحميل المحتوى ثم الطباعة
       setTimeout(() => {
-        printWindow.print();
-        setTimeout(() => printWindow.close(), 1000);
+        try {
+          iframe.contentWindow.focus();
+          iframe.contentWindow.print();
+          
+          toast.success('تم فتح نافذة الطباعة');
+          
+          // حذف iframe بعد الطباعة
+          setTimeout(() => {
+            document.body.removeChild(iframe);
+          }, 2000);
+        } catch (printError) {
+          toast.error('فشل فتح نافذة الطباعة');
+          console.error('Print error:', printError);
+          document.body.removeChild(iframe);
+        }
       }, 500);
       
-      toast.success('تم فتح نافذة الطباعة في نافذة جديدة');
     } catch (error) {
-      toast.error('حدث خطأ في فتح نافذة الطباعة');
+      toast.error('حدث خطأ: ' + error.message);
       console.error('Print error:', error);
     }
   };
