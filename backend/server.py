@@ -461,6 +461,32 @@ async def delete_halaqah(halaqah_id: str):
         raise HTTPException(status_code=404, detail="Halaqah not found")
     return {"message": "Halaqah deleted successfully"}
 
+# Financial Transactions Endpoints
+@api_router.post("/financial-transactions", response_model=FinancialTransaction)
+async def create_transaction(transaction: FinancialTransactionCreate):
+    transaction_dict = transaction.model_dump()
+    transaction_obj = FinancialTransaction(**transaction_dict)
+    doc = transaction_obj.model_dump()
+    await db.financial_transactions.insert_one(doc)
+    return transaction_obj
+
+@api_router.get("/financial-transactions", response_model=List[FinancialTransaction])
+async def get_transactions():
+    transactions = await db.financial_transactions.find({}, {"_id": 0}).to_list(1000)
+    return transactions
+
+@api_router.get("/financial-transactions/summary")
+async def get_financial_summary():
+    transactions = await db.financial_transactions.find({}, {"_id": 0}).to_list(1000)
+    income = sum(t.get('amount', 0) for t in transactions if t.get('type') == 'income')
+    expenses = sum(t.get('amount', 0) for t in transactions if t.get('type') == 'expense')
+    return {
+        "total_income": income,
+        "total_expenses": expenses,
+        "balance": income - expenses,
+        "transaction_count": len(transactions)
+    }
+
 # Dashboard Stats
 @api_router.get("/dashboard/stats")
 async def get_dashboard_stats():
