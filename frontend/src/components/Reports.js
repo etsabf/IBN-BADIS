@@ -197,6 +197,38 @@ const Reports = () => {
               </div>
             </CardHeader>
             <CardContent className="pt-6">
+              {/* Printing Instructions */}
+              <div className="mb-6 p-6 bg-gradient-to-r from-amber-50 to-emerald-50 rounded-xl border-2 border-emerald-500">
+                <div className="flex items-start gap-4">
+                  <div className="w-16 h-16 bg-emerald-600 rounded-full flex items-center justify-center flex-shrink-0">
+                    <Printer className="w-8 h-8 text-white" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="text-xl font-bold text-emerald-900 mb-3" style={{ fontFamily: 'Cairo' }}>
+                      📋 كيفية طباعة التقرير:
+                    </h3>
+                    <div className="space-y-2 text-slate-700">
+                      <p className="flex items-center gap-2">
+                        <span className="w-8 h-8 bg-emerald-600 text-white rounded-full flex items-center justify-center font-bold">1</span>
+                        <span className="font-semibold">اضغط على الزر الأخضر الكبير "🖨️ اضغط هنا للطباعة" في الأعلى</span>
+                      </p>
+                      <p className="flex items-center gap-2">
+                        <span className="w-8 h-8 bg-emerald-600 text-white rounded-full flex items-center justify-center font-bold">2</span>
+                        <span>ستفتح نافذة الطباعة الخاصة بالمتصفح</span>
+                      </p>
+                      <p className="flex items-center gap-2">
+                        <span className="w-8 h-8 bg-emerald-600 text-white rounded-full flex items-center justify-center font-bold">3</span>
+                        <span>اختر الطابعة أو "حفظ كـ PDF"</span>
+                      </p>
+                      <p className="flex items-center gap-2">
+                        <span className="w-8 h-8 bg-emerald-600 text-white rounded-full flex items-center justify-center font-bold">4</span>
+                        <span>اضغط "طباعة" أو "حفظ"</span>
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
               <div ref={printRef}>
                 <ReportPreview data={reportData} dateFrom={dateFrom} dateTo={dateTo} />
               </div>
