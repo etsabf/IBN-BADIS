@@ -285,25 +285,43 @@ const Reports = () => {
                   </div>
                   <div className="flex-1">
                     <h3 className="text-xl font-bold text-emerald-900 mb-3" style={{ fontFamily: 'Cairo' }}>
-                      📋 كيفية طباعة التقرير:
+                      📋 كيفية طباعة التقرير - طريقتان:
                     </h3>
-                    <div className="space-y-2 text-slate-700">
-                      <p className="flex items-center gap-2">
-                        <span className="w-8 h-8 bg-emerald-600 text-white rounded-full flex items-center justify-center font-bold">1</span>
-                        <span className="font-semibold">اضغط على الزر الأخضر الكبير "🖨️ اضغط هنا للطباعة" في الأعلى</span>
-                      </p>
-                      <p className="flex items-center gap-2">
-                        <span className="w-8 h-8 bg-emerald-600 text-white rounded-full flex items-center justify-center font-bold">2</span>
-                        <span>ستفتح نافذة الطباعة الخاصة بالمتصفح</span>
-                      </p>
-                      <p className="flex items-center gap-2">
-                        <span className="w-8 h-8 bg-emerald-600 text-white rounded-full flex items-center justify-center font-bold">3</span>
-                        <span>اختر الطابعة أو "حفظ كـ PDF"</span>
-                      </p>
-                      <p className="flex items-center gap-2">
-                        <span className="w-8 h-8 bg-emerald-600 text-white rounded-full flex items-center justify-center font-bold">4</span>
-                        <span>اضغط "طباعة" أو "حفظ"</span>
-                      </p>
+                    
+                    <div className="mb-4 p-4 bg-white rounded-lg border-2 border-emerald-300">
+                      <h4 className="font-bold text-emerald-700 mb-2">✅ الطريقة الأولى (موصى بها):</h4>
+                      <div className="space-y-2 text-slate-700">
+                        <p className="flex items-center gap-2">
+                          <span className="w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold flex-shrink-0">1</span>
+                          <span className="font-semibold">اضغط على الزر الأزرق "طباعة مباشرة" في الأعلى</span>
+                        </p>
+                        <p className="flex items-center gap-2">
+                          <span className="w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold flex-shrink-0">2</span>
+                          <span>ستفتح نافذة جديدة مع التقرير</span>
+                        </p>
+                        <p className="flex items-center gap-2">
+                          <span className="w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold flex-shrink-0">3</span>
+                          <span>ستظهر نافذة الطباعة تلقائياً</span>
+                        </p>
+                        <p className="flex items-center gap-2">
+                          <span className="w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold flex-shrink-0">4</span>
+                          <span>اختر الطابعة أو "حفظ كـ PDF" واضغط طباعة</span>
+                        </p>
+                      </div>
+                    </div>
+                    
+                    <div className="p-4 bg-white rounded-lg border-2 border-slate-300">
+                      <h4 className="font-bold text-slate-700 mb-2">الطريقة الثانية (بديلة):</h4>
+                      <div className="space-y-2 text-slate-600 text-sm">
+                        <p className="flex items-center gap-2">
+                          <span className="w-8 h-8 bg-emerald-600 text-white rounded-full flex items-center justify-center font-bold flex-shrink-0">1</span>
+                          <span>اضغط على الزر الأخضر "🖨️ اضغط هنا للطباعة"</span>
+                        </p>
+                        <p className="flex items-center gap-2">
+                          <span className="w-8 h-8 bg-emerald-600 text-white rounded-full flex items-center justify-center font-bold flex-shrink-0">2</span>
+                          <span>أو استخدم Ctrl+P (Windows) أو Cmd+P (Mac)</span>
+                        </p>
+                      </div>
                     </div>
                   </div>
                 </div>
