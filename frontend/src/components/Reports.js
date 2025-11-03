@@ -1,13 +1,21 @@
-import { FileText, Download, Calendar } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import axios from 'axios';
+import { API } from '@/App';
+import { FileText, Download, Calendar, Printer, Eye } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
-import { useState } from 'react';
 
 const Reports = () => {
   const [reportType, setReportType] = useState('students');
   const [reportPeriod, setReportPeriod] = useState('monthly');
+  const [reportData, setReportData] = useState(null);
+  const [showPreview, setShowPreview] = useState(false);
+  const [dateFrom, setDateFrom] = useState(new Date(new Date().setMonth(new Date().getMonth() - 1)).toISOString().split('T')[0]);
+  const [dateTo, setDateTo] = useState(new Date().toISOString().split('T')[0]);
+  const printRef = useRef();
 
   const reportTypes = [
     { value: 'students', label: 'تقرير الطلاب', icon: '📊' },
@@ -15,15 +23,89 @@ const Reports = () => {
     { value: 'financial', label: 'التقرير المالي', icon: '💰' },
     { value: 'staff', label: 'تقرير الموظفين', icon: '👥' },
     { value: 'contributions', label: 'تقرير التبرعات', icon: '🎁' },
-    { value: 'performance', label: 'تقرير الأداء', icon: '🏆' }
+    { value: 'hifz', label: 'تقرير الحفظ', icon: '📖' }
   ];
 
-  const handleGenerateReport = () => {
-    const reportName = reportTypes.find(r => r.value === reportType)?.label;
-    toast.success(`جاري إنشاء ${reportName}...`);
-    setTimeout(() => {
+  const handleGenerateReport = async () => {
+    try {
+      const reportName = reportTypes.find(r => r.value === reportType)?.label;
+      toast.success(`جاري إنشاء ${reportName}...`);
+      
+      let data = null;
+      
+      switch(reportType) {
+        case 'students':
+          const studentsRes = await axios.get(`${API}/students`);
+          data = {
+            title: 'تقرير الطلاب',
+            total: studentsRes.data.length,
+            items: studentsRes.data,
+            type: 'students'
+          };
+          break;
+        case 'attendance':
+          const attendanceRes = await axios.get(`${API}/attendance`);
+          data = {
+            title: 'تقرير الحضور والغياب',
+            total: attendanceRes.data.length,
+            items: attendanceRes.data,
+            type: 'attendance'
+          };
+          break;
+        case 'financial':
+          const transactionsRes = await axios.get(`${API}/financial-transactions`);
+          const income = transactionsRes.data.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
+          const expenses = transactionsRes.data.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
+          data = {
+            title: 'التقرير المالي',
+            income,
+            expenses,
+            balance: income - expenses,
+            items: transactionsRes.data,
+            type: 'financial'
+          };
+          break;
+        case 'staff':
+          const staffRes = await axios.get(`${API}/staff`);
+          data = {
+            title: 'تقرير الموظفين',
+            total: staffRes.data.length,
+            items: staffRes.data,
+            type: 'staff'
+          };
+          break;
+        case 'contributions':
+          const contribRes = await axios.get(`${API}/contributions`);
+          const totalContrib = contribRes.data.reduce((sum, c) => sum + c.amount, 0);
+          data = {
+            title: 'تقرير التبرعات',
+            total: totalContrib,
+            count: contribRes.data.length,
+            items: contribRes.data,
+            type: 'contributions'
+          };
+          break;
+        case 'hifz':
+          const hifzRes = await axios.get(`${API}/hifz-records`);
+          data = {
+            title: 'تقرير الحفظ والمراجعة',
+            total: hifzRes.data.length,
+            items: hifzRes.data,
+            type: 'hifz'
+          };
+          break;
+      }
+      
+      setReportData(data);
+      setShowPreview(true);
       toast.success('تم إنشاء التقرير بنجاح');
-    }, 1500);
+    } catch (error) {
+      toast.error('فشل في إنشاء التقرير');
+    }
+  };
+
+  const handlePrint = () => {
+    window.print();
   };
 
   return (
