@@ -132,6 +132,53 @@ const Reports = () => {
     }
   };
 
+  const handleDirectPrint = () => {
+    try {
+      // طريقة بديلة للطباعة
+      const printWindow = window.open('', '_blank');
+      const reportContent = printRef.current?.innerHTML || '';
+      
+      printWindow.document.write(`
+        <!DOCTYPE html>
+        <html dir="rtl">
+        <head>
+          <meta charset="UTF-8">
+          <title>تقرير - المدرسة القرآنية</title>
+          <style>
+            @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@300;400;500;700&display=swap');
+            
+            * { font-family: 'Tajawal', sans-serif; }
+            h1, h2, h3, h4, h5, h6 { font-family: 'Cairo', sans-serif; }
+            body { direction: rtl; padding: 20px; }
+            table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+            th, td { border: 1px solid #ddd; padding: 12px; text-align: right; }
+            th { background-color: #10b981; color: white; }
+            @page { size: A4; margin: 15mm; }
+            @media print {
+              body { -webkit-print-color-adjust: exact; }
+            }
+          </style>
+        </head>
+        <body>
+          ${reportContent}
+        </body>
+        </html>
+      `);
+      
+      printWindow.document.close();
+      
+      setTimeout(() => {
+        printWindow.print();
+        setTimeout(() => printWindow.close(), 1000);
+      }, 500);
+      
+      toast.success('تم فتح نافذة الطباعة في نافذة جديدة');
+    } catch (error) {
+      toast.error('حدث خطأ في فتح نافذة الطباعة');
+      console.error('Print error:', error);
+    }
+  };
+
   const handleDownloadPDF = () => {
     toast.info('جاري تحميل التقرير...');
     // في بيئة الإنتاج، يمكن استخدام مكتبة مثل jsPDF
