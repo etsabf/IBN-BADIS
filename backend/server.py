@@ -219,6 +219,27 @@ class HalaqahCreate(BaseModel):
     max_students: int
     schedule: str
 
+class FinancialTransaction(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    type: str  # income, expense
+    category: str
+    amount: float
+    description: str
+    date: str
+    method: str  # cash, bank_transfer, check, card
+    reference: Optional[str] = None
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class FinancialTransactionCreate(BaseModel):
+    type: str
+    category: str
+    amount: float
+    description: str
+    date: str
+    method: str
+    reference: Optional[str] = None
+
 # Students Endpoints
 @api_router.post("/students", response_model=Student)
 async def create_student(student: StudentCreate):
