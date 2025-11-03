@@ -170,18 +170,28 @@ const Reports = () => {
         </Card>
 
         {showPreview && reportData && (
-          <Card className="shadow-lg">
-            <CardHeader className="bg-gradient-to-r from-emerald-50 to-amber-50 border-b">
+          <Card className="shadow-lg border-4 border-emerald-500">
+            <CardHeader className="bg-gradient-to-r from-emerald-600 to-amber-500 text-white">
               <div className="flex items-center justify-between">
-                <CardTitle style={{ fontFamily: 'Cairo' }}>معاينة التقرير</CardTitle>
-                <div className="flex gap-2">
-                  <Button onClick={handlePrint} variant="outline" data-testid="print-report-btn">
-                    <Printer className="ml-2 w-4 h-4" />
-                    طباعة
+                <CardTitle className="text-2xl" style={{ fontFamily: 'Cairo' }}>✓ تم إنشاء التقرير بنجاح</CardTitle>
+                <div className="flex gap-3">
+                  <Button 
+                    onClick={handlePrint} 
+                    size="lg"
+                    className="bg-white text-emerald-700 hover:bg-emerald-50 text-lg px-8 py-6 shadow-xl"
+                    data-testid="print-report-btn"
+                  >
+                    <Printer className="ml-3 w-6 h-6" />
+                    <span className="font-bold">🖨️ اضغط هنا للطباعة</span>
                   </Button>
-                  <Button onClick={handleDownloadPDF} className="bg-emerald-600" data-testid="download-report-btn">
-                    <Download className="ml-2 w-4 h-4" />
-                    تحميل PDF
+                  <Button 
+                    onClick={handleDownloadPDF} 
+                    size="lg"
+                    className="bg-amber-500 hover:bg-amber-600 text-white text-lg px-8 py-6 shadow-xl" 
+                    data-testid="download-report-btn"
+                  >
+                    <Download className="ml-3 w-6 h-6" />
+                    <span className="font-bold">📥 تحميل PDF</span>
                   </Button>
                 </div>
               </div>
