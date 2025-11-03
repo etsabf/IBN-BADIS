@@ -10,16 +10,19 @@ import { useState } from 'react';
 
 const Settings = () => {
   const [settings, setSettings] = useState({
-    schoolName: 'مدرسة القرآن',
-    schoolNameEn: 'Quranic School',
-    email: 'info@quranschool.dz',
+    schoolName: 'المدرسة القرآنية لمسجد عبد الحميد ابن باديس',
+    schoolNameEn: 'Quranic School - Abd El Hamid Ben Badis Mosque',
+    location: 'حي ابن باديس، حاسي مسعود',
+    wilaya: 'ورقلة',
+    email: 'info@quranschool-hassi.dz',
     phone: '+213 555 123 456',
-    address: 'الجزائر',
+    address: 'حي ابن باديس، حاسي مسعود، ورقلة',
     language: 'ar',
     notifications: true,
     emailNotifications: false,
     autoBackup: true,
-    theme: 'light'
+    theme: 'light',
+    logo: null
   });
 
   const handleSave = () => {
