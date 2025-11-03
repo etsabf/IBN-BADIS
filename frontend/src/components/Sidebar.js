@@ -1,4 +1,4 @@
-import { Home, Users, Calendar, UserCheck, DollarSign, Heart, CreditCard, FileText, Settings, BookOpen, UserCog, Award, IdCard } from 'lucide-react';
+import { Home, Users, Calendar, UserCheck, DollarSign, Heart, CreditCard, FileText, Settings, BookOpen, UserCog, Award, IdCard, Shield, Wallet } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 
 const Sidebar = ({ currentPage, setCurrentPage }) => {
@@ -12,11 +12,13 @@ const Sidebar = ({ currentPage, setCurrentPage }) => {
     { id: 'student-cards', label: 'بطاقات الطلاب', icon: IdCard, path: '/student-cards' },
     { id: 'schedule', label: 'جدول الحصص', icon: Calendar, path: '/schedule' },
     { id: 'staff', label: 'إدارة الموظفين', icon: UserCog, path: '/staff' },
+    { id: 'attendance', label: 'الحضور والغياب', icon: UserCheck, path: '/attendance' },
     { id: 'payments', label: 'نظام الرواتب', icon: DollarSign, path: '/payments' },
+    { id: 'financial-management', label: 'الشؤون المالية', icon: Wallet, path: '/financial-management' },
     { id: 'financial-aid', label: 'المساعدات المالية', icon: Heart, path: '/financial-aid' },
     { id: 'contributions', label: 'التبرعات', icon: CreditCard, path: '/contributions' },
-    { id: 'attendance', label: 'الحضور والغياب', icon: UserCheck, path: '/attendance' },
     { id: 'reports', label: 'التقارير', icon: FileText, path: '/reports' },
+    { id: 'permissions', label: 'إدارة الصلاحيات', icon: Shield, path: '/permissions' },
     { id: 'guide', label: 'دليل المستخدم', icon: BookOpen, path: '/guide' },
     { id: 'settings', label: 'الإعدادات', icon: Settings, path: '/settings' },
   ];
@@ -34,8 +36,8 @@ const Sidebar = ({ currentPage, setCurrentPage }) => {
             <BookOpen className="w-7 h-7 text-white" />
           </div>
           <div>
-            <h1 className="text-xl font-bold" style={{ fontFamily: 'Cairo' }}>مدرسة القرآن</h1>
-            <p className="text-xs text-emerald-200">نظام الإدارة المتكامل</p>
+            <h1 className="text-lg font-bold leading-tight" style={{ fontFamily: 'Cairo' }}>المدرسة القرآنية</h1>
+            <p className="text-xs text-emerald-200">مسجد عبد الحميد ابن باديس</p>
           </div>
         </div>
       </div>
@@ -66,8 +68,8 @@ const Sidebar = ({ currentPage, setCurrentPage }) => {
       
       <div className="p-4 border-t border-emerald-700">
         <div className="bg-emerald-800/50 rounded-lg p-3 text-xs text-center">
-          <p className="text-emerald-200">© 2025 مدرسة القرآن</p>
-          <p className="text-emerald-300 mt-1">النظام متوافق مع القوانين الجزائرية</p>
+          <p className="text-emerald-200">© 2025 المدرسة القرآنية</p>
+          <p className="text-emerald-300 mt-1">حي ابن باديس، حاسي مسعود</p>
         </div>
       </div>
     </aside>
