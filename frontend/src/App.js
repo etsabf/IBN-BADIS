@@ -15,6 +15,8 @@ import Settings from "@/components/Settings";
 import UserGuide from "@/components/UserGuide";
 import HifzTracking from "@/components/HifzTracking";
 import StudentCards from "@/components/StudentCards";
+import PermissionsManagement from "@/components/PermissionsManagement";
+import FinancialManagement from "@/components/FinancialManagement";
 import Sidebar from "@/components/Sidebar";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -41,6 +43,8 @@ function App() {
               <Route path="/contributions" element={<Contributions />} />
               <Route path="/hifz-tracking" element={<HifzTracking />} />
               <Route path="/student-cards" element={<StudentCards />} />
+              <Route path="/financial-management" element={<FinancialManagement />} />
+              <Route path="/permissions" element={<PermissionsManagement />} />
               <Route path="/reports" element={<Reports />} />
               <Route path="/settings" element={<Settings />} />
               <Route path="/guide" element={<UserGuide />} />
