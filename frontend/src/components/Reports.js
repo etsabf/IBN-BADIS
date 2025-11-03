@@ -108,10 +108,6 @@ const Reports = () => {
     window.print();
   };
 
-  const handlePrint = () => {
-    window.print();
-  };
-
   const handleDownloadPDF = () => {
     toast.info('جاري تحميل التقرير...');
     // في بيئة الإنتاج، يمكن استخدام مكتبة مثل jsPDF
