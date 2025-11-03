@@ -105,7 +105,31 @@ const Reports = () => {
   };
 
   const handlePrint = () => {
-    window.print();
+    try {
+      // إخفاء العناصر غير المطلوبة للطباعة
+      const hideElements = document.querySelectorAll('.print\\:hidden');
+      hideElements.forEach(el => el.style.display = 'none');
+      
+      // إظهار العناصر المخصصة للطباعة
+      const showElements = document.querySelectorAll('.print\\:block');
+      showElements.forEach(el => el.style.display = 'block');
+      
+      // فتح نافذة الطباعة
+      setTimeout(() => {
+        window.print();
+        
+        // إعادة العناصر لحالتها الطبيعية بعد الطباعة
+        setTimeout(() => {
+          hideElements.forEach(el => el.style.display = '');
+          showElements.forEach(el => el.style.display = '');
+        }, 1000);
+      }, 100);
+      
+      toast.success('جاري فتح نافذة الطباعة...');
+    } catch (error) {
+      toast.error('حدث خطأ في فتح نافذة الطباعة');
+      console.error('Print error:', error);
+    }
   };
 
   const handleDownloadPDF = () => {
