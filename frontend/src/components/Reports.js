@@ -256,6 +256,15 @@ const Reports = () => {
                     <span className="font-bold">🖨️ اضغط هنا للطباعة</span>
                   </Button>
                   <Button 
+                    onClick={handleDirectPrint} 
+                    size="lg"
+                    className="bg-blue-600 hover:bg-blue-700 text-white text-lg px-6 py-6 shadow-xl" 
+                    data-testid="direct-print-btn"
+                  >
+                    <Printer className="ml-3 w-6 h-6" />
+                    <span className="font-bold">طباعة مباشرة</span>
+                  </Button>
+                  <Button 
                     onClick={handleDownloadPDF} 
                     size="lg"
                     className="bg-amber-500 hover:bg-amber-600 text-white text-lg px-8 py-6 shadow-xl" 
